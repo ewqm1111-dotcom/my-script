@@ -1,0 +1,23 @@
+name: Build Native Libs
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Android NDK
+      uses: nttld/setup-ndk@v1
+      with:
+        ndk-version: r25c
+        add-to-path: true
+    - name: Build 64-bit (arm64-v8a)
+      run: $ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android21-clang -shared -fPIC -O2 -o libzq_64.so zq.c
+    - name: Build 32-bit (armeabi-v7a)
+      run: $ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/armv7a-linux-androideabi21-clang -shared -fPIC -O2 -o libzq_32.so zq.c
+    - name: Upload Artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: native-libs
+        path: |
+          libzq_64.so
+          libzq_32.so
